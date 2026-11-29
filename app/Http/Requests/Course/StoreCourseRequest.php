@@ -27,7 +27,7 @@ class StoreCourseRequest extends FormRequest
             'description' => 'nullable|string|max:1000',
             'duration' => 'required|integer|min:1',
             'course_fee' => 'required|numeric|min:0',
-            'difficulty' => 'required|in:beginner,intermediate,advanced',
+            'difficulty' => 'required|in:easy,medium,hard',
             'is_active' => 'required|boolean',
         ];
     }

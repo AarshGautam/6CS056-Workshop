@@ -28,7 +28,7 @@ class UpdateCourseRequest extends FormRequest
             'description' => 'sometimes|nullable|string|max:1000',
             'duration' => 'sometimes|required|integer|min:1',
             'course_fee' => 'sometimes|required|numeric|min:0',
-            'difficulty' => 'sometimes|required|in:beginner,intermediate,advanced',
+            'difficulty' => 'sometimes|required|in:easy,medium,hard',
             'is_active' => 'sometimes|required|boolean',
         ];
     }

@@ -52,7 +52,7 @@ class StudentController extends Controller
         $student = Student::findOrFail($id);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
             'email' => ['required', 'email', 'max:255', Rule::unique('students')->ignore($student->id)],
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
@@ -77,10 +77,13 @@ class StudentController extends Controller
     private function rules(?Student $student = null): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'email' => ['required', 'email', 'max: 255',
-                            Rule:: unique('students')->ignore($student?->id),
-                        ],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[^0-9]+$/'],
+            'email' => [
+                'required',
+                'email',
+                'max: 255',
+                Rule::unique('students')->ignore($student?->id),
+            ],
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
             'date_of_birth' => 'required|date',
