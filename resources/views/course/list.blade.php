@@ -24,8 +24,8 @@
                     <td>{{ $course->id }}</td>
                     <td>{{ $course->name }}</td>
                     <td>{{ $course->duration }} weeks</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
+                    <td>{{ number_format($course->course_fee, 2) }}</td>
+                    <td>{{ $course->difficulty_level }}</td>
                     <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                     <td>
                         <a href="{{ route('courses.show', $course) }}">View</a>

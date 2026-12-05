@@ -4,84 +4,81 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::all();
+        $courses = $request->user()->role === 'admin'
+            ? Course::latest()->get()
+            : $request->user()->courses()->latest()->get();
+
         return view('course.list', compact('courses'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('course.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        // Validate and save course (created_at & updated_at fill automatically)
-        Course::create($request->all());
-        return redirect()->route('courses.index');
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'duration' => ['required', 'integer'],
+            'course_fee' => ['required', 'numeric'],
+            'difficulty_level' => ['required', 'string', 'in:Beginner,Intermediate,Advanced'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        // Automatically attaches the logged-in user's ID
+        $request->user()->courses()->create($validated);
+
+        return redirect()->route('courses.index')
+            ->with('success', 'Course created successfully!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Course $course)
     {
-        $course = Course::findOrFail($id);
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', compact('course'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Course $course)
     {
-        $course = Course::findOrFail($id);
+        Gate::authorize('manage-course', $course);
+
         return view('course.edit', compact('course'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Course $course)
     {
-        $course = Course::findOrFail($id);
-        $course->update($request->all());
-        return redirect()->route('courses.index');
+        Gate::authorize('manage-course', $course);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'duration' => ['required', 'integer'],
+            'course_fee' => ['required', 'numeric'],
+            'difficulty_level' => ['required', 'string', 'in:Beginner,Intermediate,Advanced'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $course->update($validated);
+
+        return redirect()->route('courses.show', $course->id)
+            ->with('success', 'Course updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Course $course)
     {
-        $course = Course::findOrFail($id);
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
-        return redirect()->route('courses.index');
-    }
 
-    private function rules(): array
-    {
-        return [
-            'name' => 'required|string| max:255',
-            'description' => 'nullable|string',
-            'duration' => 'required|integer|min:1',
-            'course_fee'      => 'required|numeric|min:0',
-            'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active'=> 'boolean',
-        ];
+        return redirect()->route('courses.index');
     }
 }

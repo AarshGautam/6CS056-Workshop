@@ -12,13 +12,20 @@ class Course extends Model
         'duration',
         'course_fee',
         'difficulty_level',
+        'is_active',
     ];
 
     protected function casts(): array 
     {
         return [
             'is_active' => 'boolean',
-            'fee' => 'decimal:2',
+            'course_fee' => 'decimal:2',
         ];
     }
+    
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
 };
