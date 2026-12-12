@@ -81,4 +81,24 @@ class CourseController extends Controller
 
         return redirect()->route('courses.index');
     }
+
+    public function search(Request $request)
+    {
+        // Extract the search parameter
+        $search = $request->query('search');
+
+        // Build the course query respecting role-based authorization:
+        // Admin searches all courses; normal users search only their own courses
+        $query = $request->user()->role === 'admin'
+            ? Course::query()
+            : $request->user()->courses();
+
+        // Filter courses whose name contains the supplied search term
+        if (!empty($search)) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        }
+
+        // Return the matching courses as JSON
+        return response()->json($query->latest()->get());
+    }
 }
