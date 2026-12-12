@@ -15,20 +15,40 @@ class StudentController extends Controller
 
     public function data(Request $request)
     {
+        // Get the search term from the request
         $search = $request->query('search');
 
+        // Get the requested page (default to 1, minimum 1)
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = 4;
+
+        // Create a Student query
         $query = Student::query();
 
+        // Apply the search condition if a search term exists
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', '%' . $search . '%')
-                  ->orWhere('email', 'LIKE', '%' . $search . '%');
+                ->orWhere('email', 'LIKE', '%' . $search . '%');
             });
         }
 
-        $students = $query->latest()->paginate(10);
+        // Calculate total matching records and last page BEFORE skip/take
+        $total = $query->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
 
-        return response()->json($students);
+        // Apply pagination using skip() and take()
+        $students = $query->latest()
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        // Return the students and pagination information as JSON
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage,
+        ]);
     }
 
     public function create()
